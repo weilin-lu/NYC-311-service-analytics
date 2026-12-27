@@ -52,3 +52,9 @@ The app supports specific query types. Python validates filters and calculates s
 ## Tests
 
 Run `python -m unittest` from the project root. Optional live tests are skipped by default. See the [detailed guide](README.zh-CN.md) for query definitions and test options.
+
+## Project layout
+
+- `app.py` is the Streamlit entry point and `Start.bat` starts it on Windows.
+- `nyc311/` groups data access, analytics, Qwen integration, and UI code.
+- `assets/`, `scripts/`, `tests/`, and `docs/` contain styles and artwork, setup tools, tests, and screenshots.

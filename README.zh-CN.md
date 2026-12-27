@@ -2,7 +2,7 @@
 
 ## Windows 快速启动
 
-Local v3.1 使用独立模块 nyc311_qwen.py。使用 Start.bat 启动后访问 http://localhost:8616 ，进入 Ask AI 确认显示 Local v3.1。
+Local v3.1 使用独立模块 nyc311/ai/nyc311_qwen.py。使用 Start.bat 启动后访问 http://localhost:8616 ，进入 Ask AI 确认显示 Local v3.1。
 
 1. 安装 [Ollama Windows 版](https://ollama.com/download/windows) 和 Python 3.12（已安装可跳过）。
 2. 完整解压 ZIP 到新文件夹，双击 Start.bat。第一次会联网安装 Python 依赖、启动本机 Ollama 并下载约 2 GB 的 qwen2.5:3b。已有该模型时直接复用。
@@ -60,7 +60,7 @@ python -m streamlit run app.py
 
 过去 6 个月是纽约当地当前月份之前的 6 个完整自然月。支持多区多类别月度对比和双时段统计。月份按创建日期归属。先按日期和官方类别过滤，API 按区及月份聚合，Python 补齐成功查询的空月份并求和。查询失败不补零。相差数量取绝对值，并指出领先方，不使用百分比差。明细下拉框仅影响 Overview 明细。
 
-categories.json 是 2026-12-23 从官方 API 按 complaint_type 分组取得的 277 个名称，保留原文和大小写。类别名录用于识别，不含请求记录。噪音组包含所有名称含 Noise 的 9 类，含历史类别 Collection Truck Noise。使用带引号的 "Noise" 可仅查同名类别。住宅噪音只对应 Noise - Residential。官方改名后需更新名称表。类别不明时选择官方名称再按 Apply category。
+nyc311/data/categories.json 是 2026-12-23 从官方 API 按 complaint_type 分组取得的 277 个名称，保留原文和大小写。类别名录用于识别，不含请求记录。噪音组包含所有名称含 Noise 的 9 类，含历史类别 Collection Truck Noise。使用带引号的 "Noise" 可仅查同名类别。住宅噪音只对应 Noise - Residential。官方改名后需更新名称表。类别不明时选择官方名称再按 Apply category。
 
 Time to close / 结案耗时用官方浮动时间的本地钟面差，按创建时间选取记录，结案允许晚于查询截止日。排除时间缺失及结案早于创建的记录，零时长保留。API 按创建月及结案月分别分组，汇总日和时分秒的差值，Python 加上两个自然月月初之间的天数再除以有效记录数，单位小时。跨夏令时按官方无偏移量的钟面时间计算。
 
@@ -101,7 +101,7 @@ LIVE=1 python -m unittest -v
 
 ### 验证
 
-test_v3.py 覆盖第三版离线逻辑、API 异常及总结失败。test_v3_live.py 用独立的名称过滤、月份提取、ID 计数和逐条时间相减验证真实数据。test_ai.py 包含 18 道可重复运行的问题，另有模拟本地模型及异常处理测试。按前面测试章节运行。Windows 上可在 PowerShell 中执行以下命令进行联网数据核对。
+tests/test_v3.py 覆盖第三版离线逻辑、API 异常及总结失败。tests/test_v3_live.py 用独立的名称过滤、月份提取、ID 计数和逐条时间相减验证真实数据。tests/test_ai.py 包含 18 道可重复运行的问题，另有模拟本地模型及异常处理测试。按前面测试章节运行。Windows 上可在 PowerShell 中执行以下命令进行联网数据核对。
 
 ```powershell
 $env:LIVE = "1"
@@ -120,7 +120,7 @@ Trends & Comparisons 默认使用 Last 6 complete months，按月显示最近六
 
 热力图始终覆盖五区。先按日期获取全市各区各类别计数，选取全市前十名，每格占比的分母为该区所有类别的请求量。无分母显示 N/A。窄屏可横向滑动表格。查询较长时期时首次加载可能需要一分钟以上。
 
-test_home.py 提供离线交互与边界测试。设置 LIVE=1 后运行 python -m unittest -v test_home_live，可独立核对 2026 年 6 至 11 月 Brooklyn 和 Queens 的 Noise - Residential 月度数据及五区热力图。
+tests/test_home.py 提供离线交互与边界测试。设置 LIVE=1 后运行 python -m unittest -v tests.test_home_live，可独立核对 2026 年 6 至 11 月 Brooklyn 和 Queens 的 Noise - Residential 月度数据及五区热力图。
 
 ### Service Performance · 案件处理
 
@@ -131,13 +131,13 @@ test_home.py 提供离线交互与边界测试。设置 LIVE=1 后运行 python 
 - Open age 以表上方所示的纽约查询时点减创建时间，取完整天数。仅在实际经过的本地时间严格超过阈值时标记。时间异常分为 Closed before created（早于创建）、Missing closed date（Closed 缺失结案时间）和 Unparseable timestamp（原始值无法解析）。左表 Created (NY) 和 Closed (NY) 按纽约当地日期和时间显示，缺失值显示 —。官方接口使用有类型的日期列，筛选及平均值在服务器完成，解析失败标签用于客户端收到无法读取的值时。同一请求有两个标记时只列一行。明细按创建时间和 ID 升序排列，每页 25 条。阈值和异常类型只影响左侧表格。
 - 部门按全部匹配记录中的 agency 分组，计入所有状态，按总量降序。每个部门展示全部非空类别，按该部门的请求量降序，同量按名称升序。页面使用五分钟缓存。首次查询全市长区间可能需要较长时间，遇到超时可点 Retry 重试。
 
-本地测试运行 python -m unittest -v test_cases。设置 LIVE=1 会额外使用官方 API，逐条核对 2026 年 11 月 21 日 Brooklyn 的记录，异常年龄基准时间固定为纽约时间 2026 年 12 月 23 日中午。
+本地测试运行 python -m unittest -v tests.test_cases。设置 LIVE=1 会额外使用官方 API，逐条核对 2026 年 11 月 21 日 Brooklyn 的记录，异常年龄基准时间固定为纽约时间 2026 年 12 月 23 日中午。
 
 ### 案件类别和直接跳页
 
 Service Performance 的 Request category 支持搜索，默认 All categories。点击 Apply filters 后，类别筛选会更新三项指标和异常明细，并将明细重置到第一页。右侧部门统计始终使用已应用的地区及日期，涵盖所有类别。Reset 恢复全市、最近 90 个完整自然日和全部类别。
 
-Overview 的 Request details 和 Service Performance 的 Flagged requests 分别记住页码。多页时在 Go to page 输入目标页码并点击 Go，系统只请求目标页。空值、小数和越界页码会提示错误并保留当前页。运行 python -m unittest -v test_pagination 可离线测试跳页和类别筛选。
+Overview 的 Request details 和 Service Performance 的 Flagged requests 分别记住页码。多页时在 Go to page 输入目标页码并点击 Go，系统只请求目标页。空值、小数和越界页码会提示错误并保留当前页。运行 python -m unittest -v tests.test_pagination 可离线测试跳页和类别筛选。
 
 ## Ask AI · 社区跟进与会议准备
 
@@ -154,7 +154,7 @@ Overview 的 Request details 和 Service Performance 的 Flagged requests 分别
 本地测试运行 `python -m unittest -v`。在 PowerShell 中可另行使用官方记录核对 Queens 的 Building/Use 分类及跟进清单。
 
     $env:LIVE="1"
-    python -m unittest -v test_civic.Audit
+    python -m unittest -v tests.test_civic.Audit
     Remove-Item Env:LIVE
 
 ## Ask AI · 处理进度与低量长期未结案
@@ -166,10 +166,10 @@ Overview 的 Request details 和 Service Performance 的 Flagged requests 分别
 
 默认最近 6 个完整自然月，支持明确月份和 ISO 起止日期。按创建日期筛选，首尾均含。查询时间反映当前状态，不重建历史月末的状态。官方 API 按区、类别和月分组，同一批覆盖全部所选行政区和类别，按月份分批控制查询大小。模型从受限字段中解析任务与条件，Python 校验和统计，模型只在符合实际数据的表述中生成追问或摘要。处理进度分析默认追问 1 条，可指定 1 至 10 条，例如“三件事”或“three follow-up questions”。优先选不同的行政区和类别组合，数据不足时仅展示可比较的结果。API 批次失败不会填成零。
 
-本地测试运行 `python -m unittest -v test_handling_analysis`。可在 PowerShell 运行真实核对，按原始记录重算 Queens 2026 年 10 月 Illegal Parking 的两项指标。
+本地测试运行 `python -m unittest -v tests.test_handling_analysis`。可在 PowerShell 运行真实核对，按原始记录重算 Queens 2026 年 10 月 Illegal Parking 的两项指标。
 
     $env:LIVE="1"
-    python -m unittest -v test_handling_analysis.Audit
+    python -m unittest -v tests.test_handling_analysis.Audit
     Remove-Item Env:LIVE
 
 ### 会议发言稿与双语导出
@@ -179,3 +179,9 @@ Overview 的 Request details 和 Service Performance 的 Flagged requests 分别
 - 默认跟随问题语言，可指定中文、英文或双语。开场按短、标准和扩展篇幅组织，实际时长取决于语速。
 - Qwen 根据查询结果和会议目的选择重点、听众、开场方式及提问方向。Python 用同一组措辞选项和统计数值生成对应的中英文，未查询的维度仅用于提问。官方类别保留原名。
 - 展开 Copy brief 可复制全部内容，Download brief 下载相同的 UTF-8 文本。关闭模型或生成失败时保留模板和查询口径。重试简报沿用同一查询时点。
+
+## 项目目录
+
+- `app.py` 是 Streamlit 入口，Windows 上可用 `Start.bat` 启动。
+- `nyc311/` 按数据查询、分析、Qwen 和页面展示组织代码。
+- `assets/`、`scripts/`、`tests/`、`docs/` 分别存放样式与图标、启动辅助脚本、测试和截图。

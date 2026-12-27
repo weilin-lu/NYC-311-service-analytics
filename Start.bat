@@ -16,9 +16,9 @@ echo Installing Python packages. Please keep this window open...
 echo Ready > ".venv312\installed-v31"
 :launch
 echo NYC 311 Local v3.1
-"%PY%" -c "import inspect, nyc311_qwen as q; print(q.__file__); inspect.signature(q.extract).bind('check')" || goto failed
+"%PY%" -c "import inspect; from nyc311.ai import nyc311_qwen as q; print(q.__file__); inspect.signature(q.extract).bind('check')" || goto failed
 echo Checking Ollama and local Qwen...
-"%PY%" prepare_ollama.py
+"%PY%" -m scripts.prepare_ollama
 if errorlevel 1 (
     echo Qwen is not ready. You can still use Overview and turn off local AI in Ask AI.
     echo For local AI, install Ollama and double-click Start.bat again.

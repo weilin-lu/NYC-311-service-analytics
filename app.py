@@ -5,23 +5,23 @@ from pathlib import Path
 
 import streamlit as st
 
-import api
-import analysis311 as analysis
-import insights_ui
-import civic
-import civic_ui
-import handling_ui
-import multi
-import multi_ui
-import changes
-import explore_charts
-import case_ui
-import pagination
-import nyc311_qwen as ai
+from nyc311.data import api
+from nyc311.analytics import analysis311 as analysis
+from nyc311.ui import insights_ui
+from nyc311.analytics import civic
+from nyc311.ui import civic_ui
+from nyc311.ui import handling_ui
+from nyc311.analytics import multi
+from nyc311.ui import multi_ui
+from nyc311.analytics import changes
+from nyc311.ui import explore_charts
+from nyc311.ui import case_ui
+from nyc311.ui import pagination
+from nyc311.ai import nyc311_qwen as ai
 import re
 
 st.set_page_config(page_title="NYC 311 Service Analytics", page_icon="🏙️", layout="wide")
-st.html(Path(__file__).with_name("style.css"))
+st.html((Path(__file__).parent / "assets" / "style.css"))
 
 
 @st.cache_data(ttl=300, max_entries=128, show_spinner=False)
@@ -181,7 +181,7 @@ def results():
                     st.button("Retry details")
 
 
-logo = b64encode(Path(__file__).with_name("logo.svg").read_bytes()).decode()
+logo = b64encode((Path(__file__).parent / "assets" / "logo.svg").read_bytes()).decode()
 st.html(f"""<div class="mast">
 <img alt="" width="68" height="44" src="data:image/svg+xml;base64,{logo}">
 <h1>NYC 311 Service Analytics</h1>
